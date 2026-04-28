@@ -1,0 +1,82 @@
+schema: spec-driven
+
+# Generic OpenSpec monorepo configuration example.
+# Adapt ids, paths, focus keywords, archive paths, descriptions, context, and rules to the actual repository.
+#
+# Path rule:
+# - `path` is relative to the selected OpenSpec root location.
+# - `archive_path`, when present, is also relative to the selected OpenSpec root.
+# - Omit `archive_path` when the archive destination should be inferred or confirmed with the user.
+
+monorepo:
+  projects:
+    # Example: backend service in a sibling or nested folder.
+    - id: api
+      path: ../services/api
+      label: API Service
+      focus: Backend, API, HTTP, Database, Auth, Migrations, Server Runtime
+      archive_path: changes/archive
+      description: Server-side API, persistence, authentication, and backend integrations
+
+    # Example: frontend application.
+    - id: web
+      path: ../apps/web
+      label: Web App
+      focus: Frontend, UI, UX, Routing, Components, Forms, Client State, Static Assets
+      description: Browser-facing application and user interface
+
+    # Example: admin or internal tool.
+    - id: admin
+      path: ../apps/admin
+      label: Admin Console
+      focus: Admin UI, Operations, Internal Workflows, Role Management, Reporting
+      description: Internal administration interface and operational workflows
+
+    # Example: shared package or library.
+    - id: packages
+      path: ../packages
+      label: Shared Packages
+      focus: Shared Libraries, SDK, Types, Validation, Utilities, Design System
+      description: Reusable code shared by multiple projects
+
+    # Example: infrastructure and cross-project changes.
+    - id: shared
+      path: .
+      label: Shared/Transversal
+      focus: Infrastructure, DevOps, CI/CD, Docker, Release, Monorepo, Cross-project
+      archive_path: changes/archive
+      description: Changes that affect multiple projects or repository-wide workflows
+
+context: |
+  Monorepo Structure:
+  - `services/api/`: Backend service.
+  - `apps/web/`: Public or customer-facing web app.
+  - `apps/admin/`: Internal admin interface.
+  - `packages/`: Shared packages, types, SDKs, or UI libraries.
+  - `infra/` or root config: CI/CD, containers, deployment, and repository automation.
+
+  Tech Stack:
+  - Replace this section with real frameworks, runtimes, package managers, databases, queues, cloud services, and deployment targets.
+  - Include version-sensitive details only when confirmed by manifests, lockfiles, docs, or source code.
+
+  Key Conventions:
+  - Record test commands per project.
+  - Record formatting/linting expectations.
+  - Record commit scopes or release conventions when present.
+  - Record integration boundaries between projects.
+
+rules:
+  proposal:
+    - Identify project scope early using configured project IDs.
+    - For transversal changes, list all affected projects and integration boundaries.
+    - Reference existing architecture or repository documentation when available.
+
+  design:
+    - Break down design decisions by project when more than one project is affected.
+    - Use labels that match configured project IDs, such as `[api]`, `[web]`, `[admin]`, `[packages]`, or `[shared]`.
+    - Include migration, compatibility, deployment, or rollout notes when behavior crosses project boundaries.
+
+  tasks:
+    - Prefix implementation tasks with configured project IDs.
+    - Keep tasks small enough to verify independently.
+    - List cross-project contracts explicitly, such as API payloads, shared types, environment variables, or build artifacts.
