@@ -1,69 +1,45 @@
-# OpenSpec Monorepo Logic Guide
+# OPSX Monorepo Skill Guide
 
-This document explains how the `opsx-monorepo-creation` skill family sets up and verifies OpenSpec for monorepo projects.
+This skill family modernizes OpenSpec for monorepos and multi-project workspaces.
 
-The goal is simple: keep OpenSpec's normal workflow intact while adding enough monorepo context for agents to choose the right project, route archives correctly, and preserve decisions across future sessions.
+The intent is to keep OpenSpec's normal workflow intact while adding enough repository context for agents to choose the right project, persist project metadata, route archives, and preserve workflow decisions across future sessions.
 
-## What This Skill Family Does
+## Workflow
 
-The main skill configures a repository so OpenSpec can understand multiple projects from one selected `openspec/` root.
-
-It works by maintaining:
-
-- `openspec/config.yaml`: the source of truth for project IDs, paths, focus areas, and archive behavior.
-- `openspec/project-rules.md`: persistent rules for how agents should use OpenSpec in the monorepo.
-- optional `context.md`: a compact flow reminder for future agents.
-- optional examples under `examples/`: reusable shapes for config and project rules.
-
-It does not replace OpenSpec. It adds monorepo logic around the existing OpenSpec flow.
-
-## Recommended Process
-
-1. Run `opsx-monorepo-creation`.
-   This creates or updates the generic monorepo structure in `openspec/config.yaml` and creates `openspec/project-rules.md` when needed.
+1. Run `opsx-monorepo`.
+   - Creates or repairs generic monorepo support in `openspec/config.yaml`.
+   - Creates or updates `openspec/project-rules.md` when safe.
+   - Preserves normal OpenSpec CLI mechanics.
 
 2. Run `opsx-monorepo-update`.
-   This replaces generic values with real project facts from the repository: actual project names, paths, tech stack, conventions, and archive behavior.
+   - Replaces generic/sample values with repository facts.
+   - Uses manifests, docs, source layout, CI, Docker files, specs, and changes as evidence.
 
-3. Optionally run `opsx-flow-update`.
-   This creates or updates `context.md` with a compact explanation of the OpenSpec monorepo flow. It is optional but recommended for long-running projects and multi-agent work.
+3. Optionally run `opsx-mr-flow-update`.
+   - Creates or updates a compact `context.md` workflow reminder.
+   - Useful for long-running projects, multi-agent work, or context compaction.
 
 4. Run `opsx-monorepo-check`.
-   This verifies the setup and explains how the configured OpenSpec monorepo logic should be used.
+   - Audits the setup.
+   - Explains available project IDs, archive behavior, warnings, and recommended fixes.
+   - Does not edit unless explicitly asked.
 
-## Skill Map
+## Files
 
-| Skill | Path | Purpose |
-| --- | --- | --- |
-| Main setup | `opsx-monorepo-creation/SKILL.md` | Create or update generic OpenSpec monorepo support. |
-| Project-specific update | `skills/opsx-monorepo-update/SKILL.md` | Replace generic config data with accurate repository facts. |
-| Flow context | `skills/opsx-mr-flow-update/SKILL.md` | Create or update optional `context.md` workflow notes. |
-| Verification | `skills/opsx-monorepo-check/SKILL.md` | Audit, verify, and explain the OpenSpec monorepo setup. |
-| Examples | `examples/` | Provide reusable example shapes for generated files. |
-
-## Glossary
-
-| Term | Meaning |
+| Path | Purpose |
 | --- | --- |
-| OpenSpec root | The selected `openspec/` directory that owns the config, specs, changes, and archive flow for the current work. |
-| `config.yaml` | The OpenSpec configuration file. In this workflow, it is the source of truth for monorepo project metadata. |
-| `project-rules.md` | A persistent rule file that tells agents how to apply OpenSpec behavior in this repository. |
-| `context.md` | An optional compact reminder file for future agents. It summarizes the OpenSpec monorepo flow. |
-| Monorepo | A repository or workspace containing multiple projects, apps, services, packages, or shared infrastructure areas. |
-| Project ID | A short stable identifier such as `api`, `web`, `admin`, `packages`, or `shared`. It is used for task prefixes and change metadata. |
-| Project path | The path to a project relative to the selected OpenSpec root. |
-| Focus | Keywords that describe a project's scope. Agents use this to classify tasks, designs, and archive shards. |
-| Archive path | The configured destination for completed changes. It is relative to the selected OpenSpec root. |
-| Transversal change | A change that affects more than one project or a shared contract between projects. |
-| Shared project | A configured project scope for cross-project work, infrastructure, CI/CD, release logic, or shared contracts. |
-| Sharding | Splitting a transversal archived change into per-project artifact folders. |
-| Artifact | An OpenSpec file such as `proposal.md`, `design.md`, `tasks.md`, or a spec delta. |
-| `.openspec.yaml` | Per-change metadata file. This workflow uses it to persist `project_id`. |
-| CLI-driven flow | The normal OpenSpec process driven by commands such as `openspec status --json` and `openspec instructions --json`. |
+| `SKILL.md` | Main `opsx-monorepo` setup, repair, and migration workflow. |
+| `skills/opsx-monorepo-update/SKILL.md` | Project-specific accuracy pass for `config.yaml`, context, and rules. |
+| `skills/opsx-mr-flow-update/SKILL.md` | Optional `context.md` workflow note writer. |
+| `skills/opsx-monorepo-check/SKILL.md` | Read-only audit and explanation workflow. |
+| `examples/config.yaml` | Template for monorepo project metadata and rules. |
+| `examples/project-rules.md` | Template for persistent OpenSpec monorepo policy. |
+| `examples/context.md` | Template for compact future-agent workflow context. |
+| `references/topologies-and-migration.md` | Guidance for choosing ownership topology and migrating older setups. |
 
 ## Source Of Truth
 
-`openspec/config.yaml` is the source of truth.
+`openspec/config.yaml` is the data source of truth.
 
 It should define:
 
@@ -75,63 +51,44 @@ It should define:
 - each project `focus`
 - optional `archive_path`
 - optional `description`
-- useful `context`
+- useful top-level `context`
 - per-artifact `rules`
 
-Project paths are relative to the selected OpenSpec root, not always the workspace root.
+Project paths and archive paths are relative to the selected OpenSpec root.
 
-## OpenSpec Root Selection
+## Required Behavior
 
-The skills should not assume the root is always `./openspec`.
-
-They should support:
-
-- root-level `openspec/`
-- nested `project-name/openspec/`
-- one project owning OpenSpec for sibling projects
-- multiple OpenSpec roots, where the user must choose if ambiguous
-
-When the user names a path like `project-name-repo/openspec`, that path should be used.
-
-## Project Rules
-
-`openspec/project-rules.md` preserves operational behavior for agents.
-
-It should tell agents to:
-
-- read `openspec/config.yaml` before OpenSpec work
-- detect configured projects dynamically
-- ask for project scope when unclear
-- persist `project_id` in change metadata
-- detect transversal changes
-- ask whether to shard transversal archives
-- resolve archive paths by priority
-- preserve required OpenSpec CLI steps
-
-The required OpenSpec mechanics are:
+Agents must preserve these OpenSpec mechanics:
 
 - `openspec status --json`
 - `openspec instructions --json`
-- CLI-driven artifact generation and dependency ordering
+- CLI-driven artifact generation
+- CLI-driven dependency or status checks
+
+The monorepo layer adds:
+
+- OpenSpec root selection
+- dynamic project detection from `config.yaml`
+- project scope questions when ambiguous
+- `project_id` persistence in `.openspec.yaml`
+- transversal change detection
+- optional archive sharding
+- archive route priority
 
 ## New Change Flow
 
-When creating a new OpenSpec change:
-
 1. Read `openspec/config.yaml`.
 2. Detect configured project IDs.
-3. Infer the project only when the user request clearly maps to one configured project.
+3. Infer the project only when the request clearly maps to one configured project.
 4. Ask the user when scope is unclear.
-5. Use the shared/transversal project when the change affects multiple projects.
+5. Use the shared/transversal project when multiple projects are intentionally affected.
 6. Persist `project_id` in `openspec/changes/<change>/.openspec.yaml`.
 7. Continue the normal OpenSpec artifact flow.
 
 ## Archive Flow
 
-When archiving a change:
-
-1. Read the change metadata and artifacts.
-2. Detect whether it is project-specific or transversal.
+1. Read change metadata and artifacts.
+2. Detect whether the change is project-specific or transversal.
 3. If transversal, ask whether to shard per project or archive as one piece.
 4. If sharding, split `tasks.md` and `design.md` by project and duplicate `proposal.md`.
 5. Resolve archive destination by priority:
@@ -141,37 +98,8 @@ When archiving a change:
 
 ## Existing Files
 
-The skills should preserve existing meaningful content.
+Preserve meaningful existing content.
 
-If `project-rules.md` already contains context, ask whether to preserve and append/update or replace it.
-
-If `context.md` already contains context, ask whether to append, replace, or write the OpenSpec flow somewhere else.
+Ask before replacing `openspec/project-rules.md` or `context.md` when either file already contains project context, workflow decisions, or user-specific policy.
 
 Empty files, placeholders, `TODO`, `TBD`, or template-only files can be replaced.
-
-## Verification
-
-Use `opsx-monorepo-check` after setup or updates.
-
-It should report:
-
-- selected OpenSpec root
-- configured projects
-- path validity
-- archive routing behavior
-- presence and quality of `project-rules.md`
-- optional `context.md` status
-- whether setup is ready, usable with warnings, or needs setup
-- recommended fixes
-
-## Expected User Outcome
-
-After the full process, users should know:
-
-- which OpenSpec root is active
-- which project IDs are available
-- when to choose each project
-- how transversal changes are handled
-- where archives go
-- which files preserve the monorepo rules
-- which optional follow-up steps are still recommended

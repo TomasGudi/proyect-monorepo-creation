@@ -111,9 +111,9 @@ Do not modify files during this check unless the user explicitly asks for fixes.
 
 If fixes are requested, prefer using these skills in order:
 
-1. `skills/monorepo-context-creation/SKILL.md` for generic setup.
-2. `skills/monorepo-context-creation/monorepo-context-update/SKILL.md` for project-specific config accuracy.
-3. `skills/monorepo-context-creation/openspec-update-flow/SKILL.md` for optional `context.md` persistence.
+1. `opsx-monorepo` for generic setup, repair, or migration.
+2. `skills/opsx-monorepo-update/SKILL.md` for project-specific config accuracy.
+3. `skills/opsx-mr-flow-update/SKILL.md` for optional `context.md` persistence.
 
 ## Important Source Of Truth
 

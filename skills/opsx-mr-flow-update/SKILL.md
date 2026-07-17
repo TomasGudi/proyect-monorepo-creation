@@ -1,13 +1,13 @@
 ---
 name: opsx-mr-flow-update
-description: Create or update a `context.md` file that persists OpenSpec monorepo workflow context. Use after `opsx-monorepo-creation` and the project-specific context update when Codex should add an optional but recommended flow note explaining how OpenSpec propose, new-change, archive, sharding, routing, and CLI-preserving behavior should work with monorepo logic. Handles existing `context.md` files and alternate user-selected destinations.
+description: Create or update a `context.md` file that persists OpenSpec monorepo workflow context. Use after `opsx-monorepo` and `opsx-monorepo-update` when Codex should add an optional but recommended flow note explaining how OpenSpec propose, new-change, archive, sharding, routing, and CLI-preserving behavior should work with monorepo logic. Handles existing `context.md` files and alternate user-selected destinations.
 ---
 
-# OpenSpec monorepo flow update skill
+# OPSX Monorepo Flow Update
 
 Use this skill to create a persistent `context.md` flow note for OpenSpec monorepo behavior.
 
-This step is optional but highly recommended after using the main `opsx-monorepo-creation` skill because it gives future agents a compact workflow reminder outside `config.yaml` and `project-rules.md`.
+This step is optional but recommended after `opsx-monorepo` and `opsx-monorepo-update` because it gives future agents a compact workflow reminder outside `config.yaml` and `project-rules.md`.
 
 ## Core Rules
 
@@ -42,11 +42,11 @@ Before writing the file:
 - Identify configured project IDs and paths.
 - Identify whether a shared/transversal project exists.
 - Identify archive path behavior from `archive_path` and existing archive folders.
-- If available, read project-specific context produced by `monorepo-context-update`.
+- Read project-specific context produced by `opsx-monorepo-update` when available.
 
 ## Generated `context.md` Shape
 
-Use this structure as the default. Adapt details to the repository when known.
+Use `examples/context.md` as the default template. Adapt details to the repository when known.
 
 ```markdown
 # OpenSpec Monorepo Context

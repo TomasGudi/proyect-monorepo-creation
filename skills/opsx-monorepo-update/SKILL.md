@@ -1,11 +1,11 @@
 ---
 name: opsx-monorepo-update
-description: Replace generic OpenSpec monorepo placeholders with accurate project-specific context. Use after `opsx-monorepo-creation` has created or updated `openspec/config.yaml` and `openspec/project-rules.md`, when Codex needs to inspect the actual repository structure, package metadata, docs, OpenSpec specs, and source layout to make `openspec/config.yaml` accurate for the current project.
+description: Replace generic OpenSpec monorepo placeholders with accurate project-specific context. Use after `opsx-monorepo` has created or repaired `openspec/config.yaml` and `openspec/project-rules.md`, when Codex needs to inspect the actual repository structure, package metadata, docs, OpenSpec specs, and source layout to make `openspec/config.yaml` accurate for the current project.
 ---
 
-# OpenSpec monorepo update skill
+# OPSX Monorepo Update
 
-Use this skill as the project-specific follow-up after the generic OpenSpec monorepo context has been created.
+Use this skill as the evidence pass after the generic `opsx-monorepo` setup exists.
 
 ## Purpose
 
@@ -21,6 +21,7 @@ Focus on accuracy for:
 - `monorepo.projects[*].description`
 - top-level `context`
 - per-artifact `rules`
+- examples in `openspec/project-rules.md` when they conflict with configured IDs
 
 ## Workflow
 

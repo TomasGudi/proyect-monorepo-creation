@@ -1,11 +1,26 @@
 ---
-name: monorepo-context-creation
-description: Create or update OpenSpec monorepo context in a repository. Use when Codex needs to inspect or initialize `openspec/`, modify `openspec/config.yaml` with monorepo project metadata, create `openspec/project-rules.md` only when missing or empty of useful context, and preserve the normal OpenSpec workflow while adding monorepo-aware rules.
+name: opsx-monorepo
+description: Set up, update, audit, or repair OpenSpec monorepo workflow context. Use when Codex needs to initialize or inspect `openspec/`, maintain `openspec/config.yaml` as the source of truth for project metadata, preserve OpenSpec CLI behavior, route archives across projects, or coordinate the companion `opsx-monorepo-update`, `opsx-mr-flow-update`, and `opsx-monorepo-check` skills.
 ---
 
-# Monorepo Context Creation
+# OPSX Monorepo
 
-Use this skill to make an existing or new OpenSpec setup monorepo-aware without replacing OpenSpec's own behavior.
+Use this skill to make OpenSpec work predictably in a repository or workspace with more than one app, service, package, shared library, or infrastructure scope.
+
+The workflow is additive. Keep normal OpenSpec commands, artifact generation, validation, and dependency ordering intact. Add only the monorepo context needed for project selection, change metadata, archive routing, and future-agent continuity.
+
+## Skill Family
+
+Use these files as one workflow:
+
+1. `SKILL.md` (`opsx-monorepo`) - create, repair, or modernize the generic OpenSpec monorepo setup.
+2. `skills/opsx-monorepo-update/SKILL.md` - replace generic values with facts from the actual repository.
+3. `skills/opsx-mr-flow-update/SKILL.md` - optionally create or update a compact `context.md` workflow note.
+4. `skills/opsx-monorepo-check/SKILL.md` - audit and explain the setup; read-only unless fixes are requested.
+
+Read `README.md` for the human-facing overview.
+Read `references/topologies-and-migration.md` when choosing an ownership model or migrating an older setup.
+Use `examples/config.yaml`, `examples/project-rules.md`, and `examples/context.md` as templates, not as facts.
 
 ## Core Rules
 
@@ -15,62 +30,67 @@ Use this skill to make an existing or new OpenSpec setup monorepo-aware without 
 - If `openspec/project-rules.md` already contains meaningful context, ask the user whether to preserve and append/update or replace it.
 - Keep monorepo logic additive. Do not remove normal OpenSpec behavior, artifact generation, or validation steps.
 - Never hardcode project IDs, paths, or archive paths when the repository can be inspected or the user can provide them.
+- Do not archive, apply, sync, or generate OpenSpec artifacts unless the user asked for that operation.
 
 ## Workflow
 
-1. Locate the OpenSpec root.
-   - Prefer an existing `openspec/` directory in the current repo.
-   - If multiple `openspec/` directories exist, identify the likely project root from the user's request and repository layout.
-   - If no `openspec/` directory exists, create the minimal required structure: `openspec/`, `openspec/changes/`, and `openspec/specs/`.
+1. Establish the working root.
+   - Prefer the OpenSpec root named by the user.
+   - If exactly one `openspec/` directory exists, use it.
+   - If multiple roots exist, inspect repository layout and ask when the owner is still ambiguous.
+   - If no `openspec/` root exists, create the minimum structure only after the target repository/workspace root is clear: `openspec/`, `openspec/changes/`, and `openspec/specs/`.
 
-2. Ensure `openspec/config.yaml` exists.
+2. Choose the topology.
+   - Use a single root `openspec/` when one planning surface should manage all projects.
+   - Use per-project roots when projects have independent release/spec lifecycles.
+   - Use a hybrid only when one coordinating root is needed for transversal initiatives.
+   - Read `references/topologies-and-migration.md` before migrating an older setup or changing ownership.
+
+3. Ensure `openspec/config.yaml` exists.
    - If missing, create it with `schema: spec-driven`.
    - If present, modify it in place.
    - Use a YAML-aware edit when available. If not, make a conservative text edit and preserve unrelated content.
 
-3. Detect monorepo projects.
-   - Inspect top-level folders and package files to identify likely projects.
+4. Detect projects from evidence.
+   - Inspect package/workspace manifests, lockfiles, framework config, Docker/Compose files, CI, docs, source layout, and existing OpenSpec specs.
    - Ask the user for project metadata when detection is ambiguous.
    - For each project, capture `id`, `path`, `label`, `focus`, optional `archive_path`, and `description`.
 
-4. Update `openspec/config.yaml`.
+5. Update `openspec/config.yaml`.
    - Add `monorepo.projects` if missing.
    - Merge new project entries without duplicating existing `id` values.
    - Preserve existing `context` and `rules` blocks.
    - If `context` exists, append a compact monorepo summary only when one is missing.
    - If `rules` exists, add only missing monorepo-oriented rules for proposal, design, and tasks.
 
-5. Create or update `openspec/project-rules.md`.
+6. Create or update `openspec/project-rules.md`.
    - If the file does not exist, create it.
    - If the file exists but is empty or placeholder-only, replace it with the generated rules.
    - If it contains meaningful context, stop and ask: `openspec/project-rules.md already contains context. Should I preserve it and append/update the monorepo rules, or replace it?`
    - Do not overwrite meaningful context without the user's explicit answer.
 
-6. Preserve OpenSpec operation.
+7. Preserve OpenSpec operation.
    - Ensure the monorepo rules say to keep `openspec status --json`, `openspec instructions --json`, and CLI-driven artifact generation intact.
    - Add project selection and `project_id` persistence rules for new changes.
    - Add archive routing and optional sharding rules for completed changes.
    - Keep all generated rules generic and based on `config.yaml`, not on a specific repository name.
 
-7. Validate the result.
+8. Validate the result.
    - Confirm `openspec/config.yaml` parses as YAML if a YAML parser is available.
    - Confirm required folders exist.
    - Confirm `project-rules.md` exists when it should.
    - Summarize changed files and any user decisions that remain.
 
-8. Hand off to project-specific context update.
-   - After the generic monorepo structure exists, use `skills/monorepo-context-creation/skills/opsx-monorepo-update/SKILL.md`.
+9. Hand off to companion skills.
+   - Use `skills/opsx-monorepo-update/SKILL.md` when config still contains generic/sample values.
    - Treat that follow-up as the accuracy pass for replacing generic values in `openspec/config.yaml` with facts from the current repository.
-
-9. Recommend the optional OpenSpec flow context step.
-   - After setup and project-specific context updates, recommend `skills/monorepo-context-creation/skills/opsx-mr-flow-update/SKILL.md`.
-   - Use it to create or update a `context.md` file that persists the OpenSpec monorepo flow for future agents.
-   - If `context.md` already contains meaningful context, ask whether to append, replace, or write the flow somewhere else.
+   - Recommend `skills/opsx-mr-flow-update/SKILL.md` when the repository would benefit from a compact `context.md`.
+   - Use `skills/opsx-monorepo-check/SKILL.md` after setup or repair to report readiness.
 
 ## `config.yaml` Target Shape
 
 Use this shape as a guide. Preserve additional existing keys.
-For a fuller concrete example based on an existing monorepo setup, read `examples/config.yaml`.
+For a fuller template, read `examples/config.yaml`.
 
 ```yaml
 schema: spec-driven
@@ -107,7 +127,7 @@ rules:
 ## `project-rules.md` Required Content
 
 Generated rules must include these ideas:
-For a fuller concrete example based on an existing monorepo setup, read `examples/project-rules.md`.
+For a fuller template, read `examples/project-rules.md`.
 
 - Always read `openspec/config.yaml` before OpenSpec propose, new-change, apply, verify, sync, or archive work.
 - Detect `monorepo.projects` dynamically.
